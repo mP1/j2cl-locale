@@ -190,8 +190,8 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         final String string = LocaleAwareAnnotationProcessor.stringDeclaration(text, max).toString();
 
         this.checkEquals(
-            CharSequences.escape(expected).toString(),
-            CharSequences.escape(string).toString(),
+            expected,
+            string,
             () -> CharSequences.quoteAndEscape(text) + " max=" + max
         );
     }
