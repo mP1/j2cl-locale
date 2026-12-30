@@ -74,7 +74,7 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
                     )
                 )
             ),
-            "Missing one or more required annotation processor options: \"empty3\", \"missing4\""
+            "Missing annotation processor options: \"empty3\", \"missing4\""
         );
     }
 

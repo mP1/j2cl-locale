@@ -110,7 +110,7 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
 
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException(
-                "Missing one or more required annotation processor options: " +
+                "Missing annotation processor options: " +
                     missing.stream()
                         .map(CharSequences::quoteAndEscape)
                         .collect(Collectors.joining(", "))
