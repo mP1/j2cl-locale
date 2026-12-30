@@ -27,12 +27,14 @@ import walkingkooka.reflect.JavaVisibility;
 import walkingkooka.reflect.PublicClassTesting;
 import walkingkooka.reflect.ThrowableTesting;
 import walkingkooka.text.CharSequences;
+import walkingkooka.text.printer.TreePrintableTesting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public final class LocaleAwareAnnotationProcessorTest implements PublicClassTesting<LocaleAwareAnnotationProcessor>,
-    ThrowableTesting {
+    ThrowableTesting,
+    TreePrintableTesting {
 
     @Test
     public void testAbstractClass() {
