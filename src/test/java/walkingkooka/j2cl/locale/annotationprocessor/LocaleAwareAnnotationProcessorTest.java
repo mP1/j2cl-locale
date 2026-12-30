@@ -144,7 +144,10 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         this.stringDeclarationAndCheck(
             "abcdefghijklmnopq",
             13,
-            "new java.lang.StringBuilder().append(\"abcdefghijkl\").append(\"mnopq\").toString()"
+            "new java.lang.StringBuilder()\n" +
+                ".append(\"abcdefghijkl\")\n" +
+                ".append(\"mnopq\")\n" +
+                ".toString()"
         );
     }
 
@@ -153,7 +156,10 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         this.stringDeclarationAndCheck(
             "abcdefghijk\\lmnopq",
             13,
-            "new java.lang.StringBuilder().append(\"abcdefghijk\\\").append(\"\\lmnopq\").toString()"
+            "new java.lang.StringBuilder()\n" +
+                ".append(\"abcdefghijk\\\")\n" +
+                ".append(\"\\lmnopq\")\n" +
+                ".toString()"
         );
     }
 
@@ -162,7 +168,10 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         this.stringDeclarationAndCheck(
             "abcdefghij\\klmnopq",
             13,
-            "new java.lang.StringBuilder().append(\"abcdefghij\\\\\").append(\"klmnopq\").toString()"
+            "new java.lang.StringBuilder()\n" +
+                ".append(\"abcdefghij\\\\\")\n" +
+                ".append(\"klmnopq\")\n" +
+                ".toString()"
         );
     }
 
@@ -171,7 +180,10 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         this.stringDeclarationAndCheck(
             "a\\bcdefghijklmnopq",
             13,
-            "new java.lang.StringBuilder().append(\"a\\\\bcdefghij\").append(\"klmnopq\").toString()"
+            "new java.lang.StringBuilder()\n" +
+                ".append(\"a\\\\bcdefghij\")\n" +
+                ".append(\"klmnopq\")\n" +
+                ".toString()"
         );
     }
 
@@ -180,7 +192,10 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         this.stringDeclarationAndCheck(
             "abcdefghijklmnopq\\",
             13,
-            "new java.lang.StringBuilder().append(\"abcdefghijkl\").append(\"mnopq\\\\\").toString()"
+            "new java.lang.StringBuilder()\n" +
+                ".append(\"abcdefghijkl\")\n" +
+                ".append(\"mnopq\\\\\")\n" +
+                ".toString()"
         );
     }
 

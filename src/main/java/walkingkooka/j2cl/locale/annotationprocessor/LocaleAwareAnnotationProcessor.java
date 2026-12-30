@@ -271,15 +271,16 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
 
     private static CharSequence stringBuilderSplit(final String data, final int max) {
         final StringBuilder statements = new StringBuilder();
-        statements.append("new java.lang.StringBuilder()");
+        statements.append("new java.lang.StringBuilder()\n");
 
         String left = data;
 
         do {
             if (left.length() < max) {
                 statements.append(".append(")
-                    .append(CharSequences.quote(left))
-                    .append(')');
+                    .append(
+                        CharSequences.quote(left)
+                    ).append(")\n");
                 break;
             }
 
@@ -302,8 +303,15 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
             }
 
             statements.append(".append(")
-                .append(CharSequences.quote(left.substring(0, end)))
-                .append(')');
+                .append(
+                    CharSequences.quote(
+                        left.substring(
+                            0,
+                            end
+                        )
+                    )
+                ).append(")\n");
+
             left = left.substring(end);
         } while (false == left.isEmpty());
 
