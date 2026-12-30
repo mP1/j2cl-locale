@@ -219,7 +219,11 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
             merged = replace(
                 merged,
                 DATA,
-                stringDeclaration(data, 256 * 64 - 1)
+                stringDeclaration(
+                    data,
+                    256 * 64 - 1,
+                    LineEnding.SYSTEM
+                )
             ); // 16k chars UTF8 encoded cant overflow 64k chars
 
             this.writeGeneratedTypeSource(merged);
@@ -259,28 +263,39 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
         printer.print("// " + line + lineEnding);
     }
 
-    static CharSequence stringDeclaration(final String data, final int max) {
+    static CharSequence stringDeclaration(final String data,
+                                          final int max,
+                                          final LineEnding lineEnding) {
         return data.length() < max ?
             CharSequences.quoteAndEscape(data) :
             stringBuilderSplit(
                 CharSequences.escape(data)
                     .toString(),
-                max
+                max,
+                lineEnding
             );
     }
 
-    private static CharSequence stringBuilderSplit(final String data, final int max) {
-        final StringBuilder statements = new StringBuilder();
-        statements.append("new java.lang.StringBuilder()\n");
+    private static CharSequence stringBuilderSplit(final String data,
+                                                   final int max,
+                                                   final LineEnding lineEnding) {
+        final StringBuilder b = new StringBuilder();
+        final Printer printer = Printers.stringBuilder(
+            b,
+            lineEnding
+        );
+
+        printer.println("new java.lang.StringBuilder()");
 
         String left = data;
 
         do {
             if (left.length() < max) {
-                statements.append(".append(")
-                    .append(
-                        CharSequences.quote(left)
-                    ).append(")\n");
+                printer.print(".append(");
+                printer.print(
+                    CharSequences.quote(left)
+                );
+                printer.println(")");
                 break;
             }
 
@@ -302,21 +317,23 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
                 } while (true);
             }
 
-            statements.append(".append(")
-                .append(
-                    CharSequences.quote(
-                        left.substring(
-                            0,
-                            end
-                        )
+            printer.print(".append(");
+            printer.print(
+                CharSequences.quote(
+                    left.substring(
+                        0,
+                        end
                     )
-                ).append(")\n");
+                )
+            );
+            printer.println(")");
 
             left = left.substring(end);
         } while (false == left.isEmpty());
 
-        statements.append(".toString()");
-        return statements;
+        printer.print(".toString()");
+
+        return b.toString();
     }
 
     private static String replace(final String template,

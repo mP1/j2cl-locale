@@ -27,6 +27,7 @@ import walkingkooka.reflect.JavaVisibility;
 import walkingkooka.reflect.PublicClassTesting;
 import walkingkooka.reflect.ThrowableTesting;
 import walkingkooka.text.CharSequences;
+import walkingkooka.text.LineEnding;
 import walkingkooka.text.printer.TreePrintableTesting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -199,10 +200,38 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
         );
     }
 
+    @Test
+    public void testStringDeclarationSplitBackslashDifferentLineEnding() {
+        this.stringDeclarationAndCheck(
+            "abcdefghijklmnopq\\",
+            13,
+            DIFFERENT_LINE_ENDING,
+            "new java.lang.StringBuilder()\r\n" +
+                ".append(\"abcdefghijkl\")\r\n" +
+                ".append(\"mnopq\\\\\")\r\n" +
+                ".toString()"
+        );
+    }
+
     private void stringDeclarationAndCheck(final String text,
                                            final int max,
                                            final String expected) {
-        final String string = LocaleAwareAnnotationProcessor.stringDeclaration(text, max).toString();
+        this.stringDeclarationAndCheck(
+            text,
+            max,
+            LINE_ENDING,
+            expected
+        );
+    }
+    private void stringDeclarationAndCheck(final String text,
+                                           final int max,
+                                           final LineEnding lineEnding,
+                                           final String expected) {
+        final String string = LocaleAwareAnnotationProcessor.stringDeclaration(
+            text,
+            max,
+            lineEnding
+        ).toString();
 
         this.checkEquals(
             expected,
