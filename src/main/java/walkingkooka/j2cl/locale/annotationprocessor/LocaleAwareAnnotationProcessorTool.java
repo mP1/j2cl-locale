@@ -35,11 +35,8 @@ public final class LocaleAwareAnnotationProcessorTool implements PublicStaticHel
     /**
      * A {@link Comparator} that uses the {@link Locale#toLanguageTag()} to compare.
      */
-    public static final Comparator<Locale> LOCALE_COMPARATOR = LocaleAwareAnnotationProcessorTool::compareLocaleLanguageTag;
-
-    private static int compareLocaleLanguageTag(final Locale left, final Locale right) {
-        return left.toLanguageTag().compareTo(right.toLanguageTag());
-    }
+    public static final Comparator<Locale> LOCALE_COMPARATOR = (final Locale left, final Locale right) ->
+        left.toLanguageTag().compareTo(right.toLanguageTag());
 
     /**
      * Converts the language tags to {@link Locale locales}.
