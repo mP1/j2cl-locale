@@ -301,11 +301,11 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
 
             // -10 just in case backslash is a part of a unicode sequence.
             int end = max - 1;
-            final int slashIndex = left.lastIndexOf('\\', max - 10);
-            if (-1 != slashIndex) {
-                end = slashIndex - 1;
+            final int doubleQuoteIndex = left.lastIndexOf('"', max - 10);
+            if (-1 != doubleQuoteIndex) {
+                end = doubleQuoteIndex - 1;
                 do {
-                    if (left.charAt(end) != '\\') {
+                    if (left.charAt(end) != '"') {
                         end--;
                         break;
                     }
