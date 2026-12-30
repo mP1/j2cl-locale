@@ -25,12 +25,14 @@ import walkingkooka.reflect.ClassName;
 import walkingkooka.reflect.ClassTesting;
 import walkingkooka.reflect.JavaVisibility;
 import walkingkooka.reflect.PublicClassTesting;
+import walkingkooka.reflect.ThrowableTesting;
 import walkingkooka.text.CharSequences;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public final class LocaleAwareAnnotationProcessorTest implements PublicClassTesting<LocaleAwareAnnotationProcessor> {
+public final class LocaleAwareAnnotationProcessorTest implements PublicClassTesting<LocaleAwareAnnotationProcessor>,
+    ThrowableTesting {
 
     @Test
     public void testAbstractClass() {
@@ -52,26 +54,24 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testVerifyRequiredOptions() {
-        final IllegalArgumentException thrown = assertThrows(
-            IllegalArgumentException.class,
-            () -> LocaleAwareAnnotationProcessor.verifyRequiredOptions(
-                Maps.of(
-                    "a1", "value1",
-                    "b2", "value2",
-                    "empty3", ""
-                ),
-                Sets.of(
-                    "a1",
-                    "b2",
-                    "empty3",
-                    "missing4"
+        this.getMessageAndCheck(
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> LocaleAwareAnnotationProcessor.verifyRequiredOptions(
+                    Maps.of(
+                        "a1", "value1",
+                        "b2", "value2",
+                        "empty3", ""
+                    ),
+                    Sets.of(
+                        "a1",
+                        "b2",
+                        "empty3",
+                        "missing4"
+                    )
                 )
-            )
-        );
-
-        this.checkEquals(
-            "Missing one or more required annotation processor options: \"empty3\", \"missing4\"",
-            thrown.getMessage()
+            ),
+            "Missing one or more required annotation processor options: \"empty3\", \"missing4\""
         );
     }
 
@@ -108,12 +108,12 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
     private void reportAndFail(final String message,
                                final String logging,
                                final String expected) {
-        final IllegalStateException thrown = assertThrows(IllegalStateException.class,
-            () -> LocaleAwareAnnotationProcessor.reportLoggingAnnotationProcessorArgumentFail(message, logging));
-        this.checkEquals(
-            expected,
-            thrown.getMessage(),
-            "message"
+        this.getMessageAndCheck(
+            assertThrows(
+                IllegalStateException.class,
+                () -> LocaleAwareAnnotationProcessor.reportLoggingAnnotationProcessorArgumentFail(message, logging)
+            ),
+            expected
         );
     }
 
