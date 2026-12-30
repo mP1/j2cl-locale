@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public final class TimeZoneCalendarTest implements ClassTesting2<TimeZoneCalendar>,
     HashCodeEqualsDefinedTesting2<TimeZoneCalendar>,
     ComparableTesting2<TimeZoneCalendar>,
-    ToStringTesting<TimeZoneCalendar> {
+    ToStringTesting {
 
     private final static int FIRST = 1;
     private final static int MINIMAL = 5;
