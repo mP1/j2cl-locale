@@ -24,12 +24,13 @@ import walkingkooka.reflect.ClassAttributes;
 import walkingkooka.reflect.ClassName;
 import walkingkooka.reflect.ClassTesting;
 import walkingkooka.reflect.JavaVisibility;
+import walkingkooka.reflect.PublicClassTesting;
 import walkingkooka.text.CharSequences;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public final class LocaleAwareAnnotationProcessorTest implements ClassTesting<LocaleAwareAnnotationProcessor> {
+public final class LocaleAwareAnnotationProcessorTest implements PublicClassTesting<LocaleAwareAnnotationProcessor> {
 
     @Test
     public void testAbstractClass() {
@@ -166,15 +167,10 @@ public final class LocaleAwareAnnotationProcessorTest implements ClassTesting<Lo
             () -> CharSequences.quoteAndEscape(text) + " max=" + max);
     }
 
-    // ClassTesting.....................................................................................................
+    // Class............................................................................................................
 
     @Override
     public Class<LocaleAwareAnnotationProcessor> type() {
         return LocaleAwareAnnotationProcessor.class;
-    }
-
-    @Override
-    public JavaVisibility typeVisibility() {
-        return JavaVisibility.PUBLIC;
     }
 }
