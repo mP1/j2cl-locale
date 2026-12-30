@@ -34,12 +34,18 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testAbstractClass() {
-        assertEquals(true, ClassAttributes.ABSTRACT.is(LocaleAwareAnnotationProcessor.class));
+        this.checkEquals(
+            true,
+            ClassAttributes.ABSTRACT.is(LocaleAwareAnnotationProcessor.class)
+        );
     }
 
     @Test
     public void testProtectedDefaultConstructorPresent() throws Exception {
-        assertEquals(JavaVisibility.PROTECTED, JavaVisibility.of(LocaleAwareAnnotationProcessor.class.getDeclaredConstructor()));
+        this.checkEquals(
+            JavaVisibility.PROTECTED,
+            JavaVisibility.of(LocaleAwareAnnotationProcessor.class.getDeclaredConstructor())
+        );
     }
 
     // verifyRequiredOptions............................................................................................
@@ -83,16 +89,20 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testReportLoggingAnnotationProcessorArgumentFailMissingAnnotationProcessor() {
-        this.reportAndFail("ABC",
+        this.reportAndFail(
+            "ABC",
             null,
-            "ABC \"walkingkooka.j2cl.locale.Logging\", expected one of NONE, SLASH_SLASH_COMMENTS, TXT_FILE (https://github.com/mP1/j2cl-locale#logging-javac-annotation-processor-argument)");
+            "ABC \"walkingkooka.j2cl.locale.Logging\", expected one of NONE, SLASH_SLASH_COMMENTS, TXT_FILE (https://github.com/mP1/j2cl-locale#logging-javac-annotation-processor-argument)"
+        );
     }
 
     @Test
     public void testReportLoggingAnnotationProcessorArgumentFail() {
-        this.reportAndFail("ABC",
+        this.reportAndFail(
+            "ABC",
             "XYZ",
-            "ABC \"walkingkooka.j2cl.locale.Logging\"=\"XYZ\", expected one of NONE, SLASH_SLASH_COMMENTS, TXT_FILE (https://github.com/mP1/j2cl-locale#logging-javac-annotation-processor-argument)");
+            "ABC \"walkingkooka.j2cl.locale.Logging\"=\"XYZ\", expected one of NONE, SLASH_SLASH_COMMENTS, TXT_FILE (https://github.com/mP1/j2cl-locale#logging-javac-annotation-processor-argument)"
+        );
     }
 
     private void reportAndFail(final String message,
@@ -100,28 +110,37 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
                                final String expected) {
         final IllegalStateException thrown = assertThrows(IllegalStateException.class,
             () -> LocaleAwareAnnotationProcessor.reportLoggingAnnotationProcessorArgumentFail(message, logging));
-        assertEquals(expected, thrown.getMessage(), "message");
+        this.checkEquals(
+            expected,
+            thrown.getMessage(),
+            "message"
+        );
     }
 
     // stringDeclaration................................................................................................
 
     @Test
     public void testStringDeclarationShort() {
-        this.stringDeclarationAndCheck("",
+        this.stringDeclarationAndCheck(
+            "",
             1,
-            CharSequences.quoteAndEscape("").toString());
+            CharSequences.quoteAndEscape("").toString()
+        );
     }
 
     @Test
     public void testStringDeclarationShort2() {
-        this.stringDeclarationAndCheck("a",
+        this.stringDeclarationAndCheck(
+            "a",
             2,
-            CharSequences.quoteAndEscape("a").toString());
+            CharSequences.quoteAndEscape("a").toString()
+        );
     }
 
     @Test
     public void testStringDeclarationSplit() {
-        this.stringDeclarationAndCheck("abcdefghijklmnopq",
+        this.stringDeclarationAndCheck(
+            "abcdefghijklmnopq",
             13,
             "new java.lang.StringBuilder().append(\"abcdefghijkl\").append(\"mnopq\").toString()"
         );
@@ -129,7 +148,8 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testStringDeclarationSplitBackslash() {
-        this.stringDeclarationAndCheck("abcdefghijk\\lmnopq",
+        this.stringDeclarationAndCheck(
+            "abcdefghijk\\lmnopq",
             13,
             "new java.lang.StringBuilder().append(\"abcdefghijk\\\").append(\"\\lmnopq\").toString()"
         );
@@ -137,7 +157,8 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testStringDeclarationSplitBackslash2() {
-        this.stringDeclarationAndCheck("abcdefghij\\klmnopq",
+        this.stringDeclarationAndCheck(
+            "abcdefghij\\klmnopq",
             13,
             "new java.lang.StringBuilder().append(\"abcdefghij\\\\\").append(\"klmnopq\").toString()"
         );
@@ -145,7 +166,8 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testStringDeclarationSplitBackslash3() {
-        this.stringDeclarationAndCheck("a\\bcdefghijklmnopq",
+        this.stringDeclarationAndCheck(
+            "a\\bcdefghijklmnopq",
             13,
             "new java.lang.StringBuilder().append(\"a\\\\bcdefghij\").append(\"klmnopq\").toString()"
         );
@@ -153,18 +175,23 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
 
     @Test
     public void testStringDeclarationSplitBackslash4() {
-        this.stringDeclarationAndCheck("abcdefghijklmnopq\\",
+        this.stringDeclarationAndCheck(
+            "abcdefghijklmnopq\\",
             13,
             "new java.lang.StringBuilder().append(\"abcdefghijkl\").append(\"mnopq\\\\\").toString()"
         );
     }
 
-    private void stringDeclarationAndCheck(final String text, final int max, final String expected) {
+    private void stringDeclarationAndCheck(final String text,
+                                           final int max,
+                                           final String expected) {
         final String string = LocaleAwareAnnotationProcessor.stringDeclaration(text, max).toString();
 
-        assertEquals(CharSequences.escape(expected).toString(),
+        this.checkEquals(
+            CharSequences.escape(expected).toString(),
             CharSequences.escape(string).toString(),
-            () -> CharSequences.quoteAndEscape(text) + " max=" + max);
+            () -> CharSequences.quoteAndEscape(text) + " max=" + max
+        );
     }
 
     // Class............................................................................................................
