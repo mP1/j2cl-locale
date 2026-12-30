@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public final class TimeZoneDisplayTest implements ClassTesting2<TimeZoneDisplay>,
     ComparableTesting,
     HashCodeEqualsDefinedTesting2<TimeZoneDisplay>,
-    ToStringTesting<TimeZoneDisplay> {
+    ToStringTesting {
 
     private final static String SHORT = "short-1";
     private final static String SHORT_DAY = "short-day-2";

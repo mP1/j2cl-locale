@@ -49,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public final class WalkingkookaLanguageTagTest implements ClassTesting<WalkingkookaLanguageTag>,
     HashCodeEqualsDefinedTesting2<WalkingkookaLanguageTag>,
     PredicateTesting,
-    ToStringTesting<WalkingkookaLanguageTag> {
+    ToStringTesting {
 
     // filter...........................................................................................................
 
