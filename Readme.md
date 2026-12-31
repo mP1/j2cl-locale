@@ -52,6 +52,22 @@ The last two options will contain readable text of the value of the generated pr
 
 ![Sample TXT_FILE](walkingkooka.j2cl.logging.Logging.png)
 
+## Timestamp (optional)
+
+Use `$TIMESTAMP` in a template to insert a quoted UTC timestamp.
+
+```java
+@javax.annotation.processing.Generated(value="example.StampAnnotationProcessor", date=$TIMESTAMP)
+```
+
+For reproducible builds, pass `-Awalkingkooka.j2cl.locale.Timestamp=2019-10-15T20:17:52.379Z` to `javac`.
+This option takes precedence over the [SOURCE_DATE_EPOCH](https://reproducible-builds.org/specs/source-date-epoch/)
+environment variable, which counts seconds since the Unix epoch. For example, `SOURCE_DATE_EPOCH=1704067200`
+produces `date="2024-01-01T00:00:00Z"`.
+
+With neither setting, all occurrences in a template use the same current time.
+Templates without `$TIMESTAMP` ignore both settings.
+
 ## Locale selection (javac annotation processor argument)
 
 The locales must be selected by setting a [annotation argument](https://docs.oracle.com/javase/7/docs/technotes/tools/windows/javac.html)

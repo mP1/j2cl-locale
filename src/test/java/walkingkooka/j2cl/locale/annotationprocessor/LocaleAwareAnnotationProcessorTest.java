@@ -30,6 +30,8 @@ import walkingkooka.text.CharSequences;
 import walkingkooka.text.LineEnding;
 import walkingkooka.text.printer.TreePrintableTesting;
 
+import java.time.Instant;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -75,6 +77,88 @@ public final class LocaleAwareAnnotationProcessorTest implements PublicClassTest
                 )
             ),
             "Missing annotation processor options: \"empty3\", \"missing4\""
+        );
+    }
+
+    // replaceTimestamp.................................................................................................
+
+    @Test
+    public void testReplaceTimestampWithoutPlaceholder() {
+        this.checkEquals(
+            "unchanged",
+            LocaleAwareAnnotationProcessor.replaceTimestamp(
+                "unchanged",
+                Maps.of("walkingkooka.j2cl.locale.Timestamp", "invalid"),
+                name -> "invalid"
+            )
+        );
+    }
+
+    @Test
+    public void testReplaceTimestampOptionOverridesSourceDateEpoch() {
+        this.checkEquals(
+            "date=\"2019-10-15T20:17:52.379Z\"",
+            LocaleAwareAnnotationProcessor.replaceTimestamp(
+                "date=$TIMESTAMP",
+                Maps.of("walkingkooka.j2cl.locale.Timestamp", "2019-10-15T20:17:52.379Z"),
+                name -> "invalid"
+            )
+        );
+    }
+
+    @Test
+    public void testReplaceTimestampSourceDateEpoch() {
+        this.checkEquals(
+            "\"2024-01-01T00:00:00Z\"",
+            LocaleAwareAnnotationProcessor.replaceTimestamp(
+                "$TIMESTAMP",
+                Maps.empty(),
+                Maps.of("SOURCE_DATE_EPOCH", "1704067200")::get
+            )
+        );
+    }
+
+    @Test
+    public void testReplaceTimestampCurrentTimeRepeated() {
+        final String result = LocaleAwareAnnotationProcessor.replaceTimestamp(
+            "$TIMESTAMP,$TIMESTAMP",
+            Maps.empty(),
+            name -> null
+        );
+        final Instant timestamp = Instant.parse(result.substring(1, result.indexOf('"', 1)));
+        this.checkEquals(
+            "\"" + timestamp + "\",\"" + timestamp + "\"",
+            result
+        );
+    }
+
+    @Test
+    public void testReplaceTimestampInvalidOptionFails() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> LocaleAwareAnnotationProcessor.replaceTimestamp(
+                    "$TIMESTAMP",
+                    Maps.of("walkingkooka.j2cl.locale.Timestamp", "invalid"),
+                    name -> "0"
+                )
+            ),
+            "Invalid walkingkooka.j2cl.locale.Timestamp, expected an ISO-8601 instant"
+        );
+    }
+
+    @Test
+    public void testReplaceTimestampInvalidSourceDateEpochFails() {
+        this.getMessageAndCheck(
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> LocaleAwareAnnotationProcessor.replaceTimestamp(
+                    "$TIMESTAMP",
+                    Maps.empty(),
+                    name -> "invalid"
+                )
+            ),
+            "Invalid SOURCE_DATE_EPOCH, expected seconds since the Unix epoch"
         );
     }
 

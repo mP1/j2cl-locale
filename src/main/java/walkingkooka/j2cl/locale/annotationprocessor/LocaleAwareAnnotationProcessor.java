@@ -49,6 +49,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Writer;
 import java.nio.charset.Charset;
+import java.time.DateTimeException;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
@@ -87,7 +89,7 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
         final Map<String, String> options = environment.getOptions();
         verifyRequiredOptions(
             options,
-            this.getSupportedOptions()
+            this.requiredOptions()
         );
 
         this.arguments = options;
@@ -144,6 +146,8 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
 
     public final static String DEFAULT = "$DEFAULT";
 
+    public final static String TIMESTAMP = "$TIMESTAMP";
+
     public final static String DATA_COMMENT = "$DATA_COMMENT";
 
     public final static String DATA = "$DATA";
@@ -163,7 +167,11 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
                 this.arguments::get
             );
 
-            final String template = this.template();
+            final String template = replaceTimestamp(
+                this.template(),
+                this.arguments,
+                System::getenv
+            );
 
             String merged = replace(
                 template,
@@ -401,6 +409,12 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
 
     @Override
     public final Set<String> getSupportedOptions() {
+        final Set<String> arguments = this.requiredOptions();
+        arguments.add(TIMESTAMP_ANNOTATION_PROCESSOR_OPTION);
+        return arguments;
+    }
+
+    private Set<String> requiredOptions() {
         final Set<String> arguments = Sets.ordered();
         arguments.add(LOCALE_ANNOTATION_PROCESSOR_OPTION);
         arguments.add(LOGGING_ANNOTATION_PROCESSOR_OPTION);
@@ -437,6 +451,49 @@ public abstract class LocaleAwareAnnotationProcessor extends AbstractProcessor {
      * The annotation processor option that has the csv list of locale selectors.
      */
     private final static String LOCALE_ANNOTATION_PROCESSOR_OPTION = "walkingkooka.j2cl.java.util.Locale";
+
+    // timestamp........................................................................................................
+
+    private final static String TIMESTAMP_ANNOTATION_PROCESSOR_OPTION = "walkingkooka.j2cl.locale.Timestamp";
+
+    private final static String SOURCE_DATE_EPOCH = "SOURCE_DATE_EPOCH";
+
+    // @VisibleForTesting
+    static String replaceTimestamp(final String template,
+                                   final Map<String, String> options,
+                                   final Function<String, String> environment) {
+        if (!template.contains(TIMESTAMP)) {
+            return template;
+        }
+
+        final boolean explicit = options.containsKey(TIMESTAMP_ANNOTATION_PROCESSOR_OPTION);
+        final Instant timestamp;
+        try {
+            if (explicit) {
+                timestamp = Instant.parse(
+                    CharSequences.nullToEmpty(options.get(TIMESTAMP_ANNOTATION_PROCESSOR_OPTION))
+                );
+            } else {
+                final String epoch = environment.apply(SOURCE_DATE_EPOCH);
+                timestamp = null == epoch ?
+                    Instant.now() :
+                    Instant.ofEpochSecond(Long.parseLong(epoch));
+            }
+        } catch (final DateTimeException | NumberFormatException cause) {
+            throw new IllegalArgumentException(
+                explicit ?
+                    "Invalid " + TIMESTAMP_ANNOTATION_PROCESSOR_OPTION + ", expected an ISO-8601 instant" :
+                    "Invalid " + SOURCE_DATE_EPOCH + ", expected seconds since the Unix epoch",
+                cause
+            );
+        }
+
+        return replace(
+            template,
+            TIMESTAMP,
+            CharSequences.quoteAndEscape(timestamp.toString())
+        );
+    }
 
     // logging..........................................................................................................
 
